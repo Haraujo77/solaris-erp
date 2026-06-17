@@ -1,0 +1,813 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum PersonType {
+  PF
+  PJ
+}
+
+enum TaxRegime {
+  SIMPLES_NACIONAL
+  LUCRO_PRESUMIDO
+  LUCRO_REAL
+  MEI
+}
+
+enum ProjectType {
+  RESIDENCIAL
+  COMERCIAL
+  RURAL
+  INDUSTRIAL
+}
+
+enum ProjectStatus {
+  LEAD
+  ORCAMENTO
+  APROVADO
+  EM_COMPRAS
+  EM_INSTALACAO
+  CONCLUIDO
+  CANCELADO
+}
+
+enum SupplierType {
+  EQUIPAMENTOS
+  MATERIAL_ELETRICO
+  SERVICO
+  FRETE
+  MAO_DE_OBRA
+  CONTABILIDADE
+  SOFTWARE
+  ALUGUEL
+  OUTROS
+}
+
+enum EmploymentType {
+  CLT
+  PJ
+  AUTONOMO
+  SOCIO
+}
+
+enum EmployeeStatus {
+  ATIVO
+  AFASTADO
+  DESLIGADO
+}
+
+enum ProviderType {
+  ELETRICISTA
+  INSTALADOR
+  ENGENHEIRO
+  PROJETISTA
+  VENDEDOR
+  ADMINISTRATIVO
+  CONTADOR
+  OUTRO
+}
+
+enum ContractType {
+  PJ
+  AUTONOMO
+  DIARIA
+  EMPREITADA
+  MENSALISTA
+}
+
+enum CategoryType {
+  ENTRADA
+  SAIDA
+}
+
+enum BankAccountType {
+  CONTA_CORRENTE
+  POUPANCA
+  CAIXA_FISICO
+  INVESTIMENTO
+  CARTAO
+  OUTRO
+}
+
+enum PayableOrigin {
+  MANUAL
+  PROJETO
+  COMPRA
+  FOLHA
+  COMISSAO
+  IMPOSTO
+  DESPESA_RECORRENTE
+}
+
+enum PayableStatus {
+  ABERTA
+  PAGA
+  ATRASADA
+  CANCELADA
+  PARCIALMENTE_PAGA
+}
+
+enum ReceivableStatus {
+  ABERTA
+  RECEBIDA
+  ATRASADA
+  CANCELADA
+  PARCIALMENTE_RECEBIDA
+}
+
+enum PaymentMethod {
+  PIX
+  BOLETO
+  TRANSFERENCIA
+  CARTAO
+  DINHEIRO
+  FINANCIAMENTO
+  OUTRO
+}
+
+enum PayrollStatus {
+  ABERTA
+  PAGA
+  ATRASADA
+  CANCELADA
+}
+
+enum ProLaboreStatus {
+  ABERTA
+  PAGA
+  ATRASADA
+  CANCELADA
+}
+
+enum CommissionPersonType {
+  FUNCIONARIO
+  PRESTADOR
+  SOCIO
+  REPRESENTANTE
+}
+
+enum CommissionType {
+  PERCENTUAL
+  VALOR_FIXO
+}
+
+enum CommissionTrigger {
+  ASSINATURA_CONTRATO
+  RECEBIMENTO_ENTRADA
+  CONCLUSAO_OBRA
+  RECEBIMENTO_TOTAL
+}
+
+enum CommissionStatus {
+  PREVISTA
+  LIBERADA
+  PAGA
+  CANCELADA
+}
+
+enum ExpenseCategory {
+  ALUGUEL
+  ENERGIA
+  AGUA
+  INTERNET
+  TELEFONE
+  CONTABILIDADE
+  SOFTWARE
+  MARKETING
+  ESCRITORIO
+  VEICULOS
+  COMBUSTIVEL
+  MANUTENCAO
+  FERRAMENTAS
+  EPIS
+  SEGUROS
+  TARIFAS_BANCARIAS
+  JUROS
+  EMPRESTIMOS
+  IMPOSTOS
+  PRO_LABORE
+  FOLHA_ADMINISTRATIVA
+  OUTROS
+}
+
+enum ExpensePeriodicity {
+  MENSAL
+  SEMANAL
+  ANUAL
+  UNICA
+}
+
+enum ExpenseStatus {
+  ABERTA
+  PAGA
+  ATRASADA
+  CANCELADA
+}
+
+enum TaxType {
+  DAS
+  ISS
+  INSS
+  FGTS
+  IRRF
+  CSLL
+  PIS
+  COFINS
+  ICMS
+  OUTRO
+}
+
+enum TaxStatus {
+  ABERTO
+  PAGO
+  ATRASADO
+  CANCELADO
+}
+
+enum DocumentType {
+  NFSE
+  NFE
+  RECIBO
+  CONTRATO
+  BOLETO
+  COMPROVANTE
+  OUTRO
+}
+
+enum DocumentStatus {
+  EMITIDA
+  RECEBIDA
+  CANCELADA
+  PENDENTE
+}
+
+enum MovementType {
+  ENTRADA
+  SAIDA
+}
+
+enum MovementOrigin {
+  CONTA_PAGAR
+  CONTA_RECEBER
+  FOLHA
+  IMPOSTO
+  COMISSAO
+  DESPESA
+  MANUAL
+}
+
+enum BudgetItemType {
+  MATERIAL
+  EQUIPAMENTO
+  MAO_DE_OBRA
+  SERVICO
+  IMPOSTO
+  COMISSAO
+  FRETE
+  OUTRO
+}
+
+enum BudgetStatus {
+  RASCUNHO
+  ENVIADO
+  APROVADO
+  RECUSADO
+  EXPIRADO
+}
+
+enum BudgetLineCategory {
+  MODULO
+  INVERSOR
+  ESTRUTURA
+  MATERIAL_ELETRICO
+  ENGENHARIA
+  INSTALACAO
+  FRETE
+  COMISSAO
+  IMPOSTO
+  OUTRO
+}
+
+enum BudgetPaymentScheduleType {
+  ENTRADA
+  PARCELA
+  FINANCIAMENTO
+}
+
+// ─── Cadastros ───────────────────────────────────────────────────────────────
+
+model CompanySettings {
+  id          String    @id @default(cuid())
+  razaoSocial String
+  nomeFantasia String?
+  cnpj        String?
+  taxRegime   TaxRegime @default(SIMPLES_NACIONAL)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Client {
+  id                 String   @id @default(cuid())
+  tipo               PersonType
+  nome               String
+  razaoSocial        String?
+  nomeFantasia       String?
+  cpfCnpj            String
+  inscricaoMunicipal String?
+  inscricaoEstadual  String?
+  email              String?
+  telefone           String?
+  whatsapp           String?
+  cep                String?
+  endereco           String?
+  cidade             String?
+  estado             String?
+  observacoes        String?
+  projects           Project[]
+  budgets            Budget[]
+  receivables        AccountsReceivable[]
+  documents          Document[]
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Supplier {
+  id                 String       @id @default(cuid())
+  nome               String
+  razaoSocial        String?
+  nomeFantasia       String?
+  cpfCnpj            String?
+  tipo               SupplierType @default(OUTROS)
+  email              String?
+  telefone           String?
+  pix                String?
+  banco              String?
+  agencia            String?
+  conta              String?
+  prazoMedioPagamento Int?
+  observacoes        String?
+  payables           AccountsPayable[]
+  adminExpenses      AdminExpense[]
+  documents          Document[]
+  budgetLineItems    BudgetLineItem[]
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+}
+
+model Employee {
+  id               String         @id @default(cuid())
+  nome             String
+  cpf              String?
+  cargo            String?
+  tipoVinculo      EmploymentType @default(CLT)
+  salarioBase      Float          @default(0)
+  valorDiario      Float?
+  valorHora        Float?
+  costCenterId     String?
+  costCenter       CostCenter?    @relation(fields: [costCenterId], references: [id])
+  dataAdmissao     DateTime?
+  status           EmployeeStatus @default(ATIVO)
+  telefone         String?
+  email            String?
+  pix              String?
+  banco            String?
+  agencia          String?
+  conta            String?
+  observacoes      String?
+  payrolls         PayrollEntry[]
+  payables         AccountsPayable[]
+  proLabores       ProLabore[]
+  projectLabor     ProjectLaborAllocation[]
+  commissions      Commission[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+}
+
+model ServiceProvider {
+  id              String       @id @default(cuid())
+  nome            String
+  cpfCnpj         String?
+  tipo            ProviderType @default(OUTRO)
+  tipoContratacao ContractType @default(PJ)
+  valorPadrao     Float        @default(0)
+  pix             String?
+  banco           String?
+  agencia         String?
+  conta           String?
+  emiteNotaFiscal Boolean      @default(true)
+  observacoes     String?
+  payables        AccountsPayable[]
+  projectLabor    ProjectLaborAllocation[]
+  commissions     Commission[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+model CostCenter {
+  id          String   @id @default(cuid())
+  codigo      String   @unique
+  nome        String
+  descricao   String?
+  projectId   String?  @unique
+  project     Project? @relation(fields: [projectId], references: [id])
+  employees   Employee[]
+  payables    AccountsPayable[]
+  receivables AccountsReceivable[]
+  movements   FinancialMovement[]
+  adminExpenses AdminExpense[]
+  taxObligations TaxObligation[]
+  budgetItems ProjectBudgetItem[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model FinancialCategory {
+  id        String       @id @default(cuid())
+  codigo    String       @unique
+  nome      String
+  tipo      CategoryType
+  payables  AccountsPayable[]
+  receivables AccountsReceivable[]
+  movements FinancialMovement[]
+  budgetItems ProjectBudgetItem[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model BankAccount {
+  id           String          @id @default(cuid())
+  nome         String
+  banco        String?
+  agencia      String?
+  conta        String?
+  tipo         BankAccountType @default(CONTA_CORRENTE)
+  saldoInicial Float           @default(0)
+  ativo        Boolean         @default(true)
+  payables     AccountsPayable[]
+  receivables  AccountsReceivable[]
+  movements    FinancialMovement[]
+  payrolls     PayrollEntry[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+// ─── Projetos ────────────────────────────────────────────────────────────────
+
+model Project {
+  id                    String        @id @default(cuid())
+  codigo                String        @unique
+  nome                  String
+  clientId              String
+  client                Client        @relation(fields: [clientId], references: [id])
+  enderecoInstalacao    String?
+  cidadeInstalacao      String?
+  estadoInstalacao      String?
+  cepInstalacao         String?
+  tipo                  ProjectType   @default(RESIDENCIAL)
+  potenciaKwp           Float?
+  status                ProjectStatus @default(LEAD)
+  valorContratado       Float         @default(0)
+  dataInicioPrevista    DateTime?
+  dataConclusaoPrevista DateTime?
+  responsavelComercial  String?
+  responsavelTecnico    String?
+  observacoes           String?
+  costCenter            CostCenter?
+  budgetItems           ProjectBudgetItem[]
+  laborAllocations      ProjectLaborAllocation[]
+  payables              AccountsPayable[]
+  receivables           AccountsReceivable[]
+  movements             FinancialMovement[]
+  commissions           Commission[]
+  taxObligations        TaxObligation[]
+  documents             Document[]
+  budgets               Budget[]
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+}
+
+model Budget {
+  id                    String        @id @default(cuid())
+  codigo                String        @unique
+  titulo                String
+  clientId              String
+  client                Client        @relation(fields: [clientId], references: [id])
+  projectId             String?
+  project               Project?      @relation(fields: [projectId], references: [id])
+  tipoInstalacao        ProjectType   @default(RESIDENCIAL)
+  potenciaKwp           Float?
+  enderecoInstalacao    String?
+  cidadeInstalacao      String?
+  estadoInstalacao      String?
+  cepInstalacao         String?
+  status                BudgetStatus  @default(RASCUNHO)
+  validade              DateTime?
+  responsavelComercial  String?
+  bdiPercentual         Float         @default(0)
+  subtotalMateriais     Float         @default(0)
+  subtotalServicos      Float         @default(0)
+  valorTotal            Float         @default(0)
+  observacoesTecnicas   String?
+  observacoesComerciais String?
+  dataAprovacao         DateTime?
+  lineItems             BudgetLineItem[]
+  paymentSchedule       BudgetPaymentSchedule[]
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+}
+
+model BudgetLineItem {
+  id               String             @id @default(cuid())
+  budgetId         String
+  budget           Budget             @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  categoria        BudgetLineCategory @default(OUTRO)
+  descricao        String
+  quantidade       Float              @default(1)
+  unidade          String             @default("un")
+  valorUnitario    Float              @default(0)
+  valorTotal       Float              @default(0)
+  potenciaUnitaria Float?
+  marca            String?
+  fornecedorId     String?
+  fornecedor       Supplier?          @relation(fields: [fornecedorId], references: [id])
+  ordem            Int                @default(0)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+}
+
+model BudgetPaymentSchedule {
+  id                String                    @id @default(cuid())
+  budgetId          String
+  budget            Budget                    @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  tipo              BudgetPaymentScheduleType @default(PARCELA)
+  descricao         String
+  percentual        Float?
+  valor             Float                     @default(0)
+  parcelas          Int                       @default(1)
+  diasAposAprovacao Int?
+  metodoPagamento   PaymentMethod?
+  ordem             Int                       @default(0)
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
+}
+
+model ProjectBudgetItem {
+  id           String         @id @default(cuid())
+  projectId    String
+  project      Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  descricao    String
+  tipo         BudgetItemType @default(OUTRO)
+  categoriaId  String?
+  categoria    FinancialCategory? @relation(fields: [categoriaId], references: [id])
+  costCenterId String?
+  costCenter   CostCenter?    @relation(fields: [costCenterId], references: [id])
+  valorPrevisto Float         @default(0)
+  valorReal     Float         @default(0)
+  observacoes  String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model ProjectLaborAllocation {
+  id           String          @id @default(cuid())
+  projectId    String
+  project      Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  employeeId   String?
+  employee     Employee?       @relation(fields: [employeeId], references: [id])
+  providerId   String?
+  provider     ServiceProvider? @relation(fields: [providerId], references: [id])
+  descricao    String
+  horas        Float?
+  dias         Float?
+  valorPrevisto Float          @default(0)
+  valorReal     Float          @default(0)
+  data         DateTime?
+  observacoes  String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+// ─── Financeiro ──────────────────────────────────────────────────────────────
+
+model AccountsPayable {
+  id              String        @id @default(cuid())
+  origem          PayableOrigin @default(MANUAL)
+  projectId       String?
+  project         Project?      @relation(fields: [projectId], references: [id])
+  costCenterId    String?
+  costCenter      CostCenter?   @relation(fields: [costCenterId], references: [id])
+  categoriaId     String?
+  categoria       FinancialCategory? @relation(fields: [categoriaId], references: [id])
+  fornecedorId    String?
+  fornecedor      Supplier?     @relation(fields: [fornecedorId], references: [id])
+  funcionarioId   String?
+  funcionario     Employee?     @relation(fields: [funcionarioId], references: [id])
+  prestadorId     String?
+  prestador       ServiceProvider? @relation(fields: [prestadorId], references: [id])
+  descricao       String
+  valorBruto      Float         @default(0)
+  descontos       Float         @default(0)
+  jurosMulta      Float         @default(0)
+  valorLiquido    Float         @default(0)
+  valorPago       Float         @default(0)
+  dataCompetencia DateTime?
+  dataVencimento  DateTime
+  dataPagamento   DateTime?
+  status          PayableStatus @default(ABERTA)
+  metodoPagamento PaymentMethod?
+  contaBancariaId String?
+  contaBancaria   BankAccount?  @relation(fields: [contaBancariaId], references: [id])
+  comprovanteUrl  String?
+  observacoes     String?
+  movements       FinancialMovement[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model AccountsReceivable {
+  id                String           @id @default(cuid())
+  projectId         String?
+  project           Project?         @relation(fields: [projectId], references: [id])
+  clientId          String?
+  client            Client?          @relation(fields: [clientId], references: [id])
+  costCenterId      String?
+  costCenter        CostCenter?      @relation(fields: [costCenterId], references: [id])
+  categoriaId       String?
+  categoria         FinancialCategory? @relation(fields: [categoriaId], references: [id])
+  descricao         String
+  valorBruto        Float            @default(0)
+  descontos         Float            @default(0)
+  jurosMulta        Float            @default(0)
+  valorLiquido      Float            @default(0)
+  valorRecebido     Float            @default(0)
+  dataCompetencia   DateTime?
+  dataVencimento    DateTime
+  dataRecebimento   DateTime?
+  status            ReceivableStatus @default(ABERTA)
+  metodoRecebimento PaymentMethod?
+  notaFiscalEmitida Boolean          @default(false)
+  numeroNotaFiscal  String?
+  contaBancariaId   String?
+  contaBancaria     BankAccount?     @relation(fields: [contaBancariaId], references: [id])
+  observacoes       String?
+  movements         FinancialMovement[]
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+}
+
+model PayrollEntry {
+  id                String        @id @default(cuid())
+  funcionarioId     String
+  funcionario       Employee      @relation(fields: [funcionarioId], references: [id])
+  competencia       String
+  salarioBruto      Float         @default(0)
+  adicionais        Float         @default(0)
+  horasExtras       Float         @default(0)
+  bonus             Float         @default(0)
+  comissao          Float         @default(0)
+  descontos         Float         @default(0)
+  adiantamentos     Float         @default(0)
+  beneficios        Float         @default(0)
+  inssPrevisto      Float         @default(0)
+  fgtsPrevisto      Float         @default(0)
+  outrosEncargos    Float         @default(0)
+  valorLiquido      Float         @default(0)
+  dataVencimento    DateTime
+  dataPagamento     DateTime?
+  status            PayrollStatus @default(ABERTA)
+  contaBancariaId   String?
+  contaBancaria     BankAccount?  @relation(fields: [contaBancariaId], references: [id])
+  observacoes       String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+}
+
+model ProLabore {
+  id              String          @id @default(cuid())
+  socioId         String
+  socio           Employee        @relation(fields: [socioId], references: [id])
+  competencia     String
+  valorBruto      Float           @default(0)
+  descontos       Float           @default(0)
+  encargosPrevistos Float         @default(0)
+  valorLiquido    Float           @default(0)
+  dataVencimento  DateTime
+  dataPagamento   DateTime?
+  status          ProLaboreStatus @default(ABERTA)
+  observacoes     String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}
+
+model Commission {
+  id                  String              @id @default(cuid())
+  projectId           String
+  project             Project             @relation(fields: [projectId], references: [id])
+  funcionarioId       String?
+  funcionario         Employee?           @relation(fields: [funcionarioId], references: [id])
+  prestadorId         String?
+  prestador           ServiceProvider?    @relation(fields: [prestadorId], references: [id])
+  tipoPessoa          CommissionPersonType
+  tipoComissao        CommissionType      @default(PERCENTUAL)
+  percentual          Float?
+  valor               Float               @default(0)
+  gatilhoPagamento    CommissionTrigger   @default(RECEBIMENTO_ENTRADA)
+  dataPrevistaPagamento DateTime?
+  dataRealPagamento   DateTime?
+  status              CommissionStatus    @default(PREVISTA)
+  observacoes         String?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+}
+
+model AdminExpense {
+  id              String             @id @default(cuid())
+  descricao       String
+  categoria       ExpenseCategory    @default(OUTROS)
+  fornecedorId    String?
+  fornecedor      Supplier?          @relation(fields: [fornecedorId], references: [id])
+  costCenterId    String?
+  costCenter      CostCenter?        @relation(fields: [costCenterId], references: [id])
+  valor           Float              @default(0)
+  recorrente      Boolean            @default(false)
+  periodicidade   ExpensePeriodicity @default(UNICA)
+  dataVencimento  DateTime
+  dataPagamento   DateTime?
+  status          ExpenseStatus      @default(ABERTA)
+  comprovanteUrl  String?
+  observacoes     String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+}
+
+model TaxObligation {
+  id              String     @id @default(cuid())
+  tipo            TaxType    @default(OUTRO)
+  competencia     String
+  descricao       String
+  baseCalculo     Float?
+  aliquota        Float?
+  valor           Float      @default(0)
+  dataVencimento  DateTime
+  dataPagamento   DateTime?
+  status          TaxStatus  @default(ABERTO)
+  projectId       String?
+  project         Project?   @relation(fields: [projectId], references: [id])
+  costCenterId    String?
+  costCenter      CostCenter? @relation(fields: [costCenterId], references: [id])
+  observacoes     String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+}
+
+model Document {
+  id              String         @id @default(cuid())
+  tipo            DocumentType   @default(OUTRO)
+  numero          String?
+  clientId        String?
+  client          Client?        @relation(fields: [clientId], references: [id])
+  fornecedorId    String?
+  fornecedor      Supplier?      @relation(fields: [fornecedorId], references: [id])
+  projectId       String?
+  project         Project?       @relation(fields: [projectId], references: [id])
+  valor           Float          @default(0)
+  dataEmissao     DateTime?
+  dataVencimento  DateTime?
+  status          DocumentStatus @default(PENDENTE)
+  arquivoUrl      String?
+  observacoes     String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+model FinancialMovement {
+  id              String         @id @default(cuid())
+  tipo            MovementType
+  origem          MovementOrigin @default(MANUAL)
+  projectId       String?
+  project         Project?       @relation(fields: [projectId], references: [id])
+  costCenterId    String?
+  costCenter      CostCenter?    @relation(fields: [costCenterId], references: [id])
+  contaBancariaId String
+  contaBancaria   BankAccount    @relation(fields: [contaBancariaId], references: [id])
+  categoriaId     String?
+  categoria       FinancialCategory? @relation(fields: [categoriaId], references: [id])
+  payableId       String?
+  payable         AccountsPayable? @relation(fields: [payableId], references: [id])
+  receivableId    String?
+  receivable      AccountsReceivable? @relation(fields: [receivableId], references: [id])
+  descricao       String
+  valor           Float          @default(0)
+  data            DateTime
+  metodo          PaymentMethod?
+  observacoes     String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}

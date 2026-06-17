@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solaris ERP — Gestão Financeira Solar</title>
+  <meta name="description" content="ERP financeiro para empresas brasileiras de instalação de painéis solares." />
+  <style>
+    :root { --bg: #020617; --card: #0f172a; --text: #f1f5f9; --muted: #94a3b8; --accent: #f59e0b; --border: #1e293b; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 3rem 1.5rem; }
+    .badge { display: inline-flex; align-items: center; gap: .5rem; background: #f59e0b22; color: var(--accent); padding: .35rem .75rem; border-radius: 999px; font-size: .85rem; font-weight: 600; margin-bottom: 1rem; }
+    h1 { font-size: 2.25rem; font-weight: 800; letter-spacing: -.02em; margin-bottom: .75rem; }
+    .lead { color: var(--muted); font-size: 1.125rem; margin-bottom: 2rem; }
+    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 2rem 0; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
+    .card h3 { font-size: .95rem; margin-bottom: .35rem; }
+    .card p { color: var(--muted); font-size: .875rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 2rem 0; }
+    a.btn { display: inline-block; padding: .7rem 1.25rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: .95rem; }
+    .primary { background: var(--accent); color: #0f172a; }
+    .secondary { border: 1px solid var(--border); color: var(--text); }
+    pre { background: #000; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; overflow-x: auto; font-size: .85rem; margin-top: 1rem; }
+    .note { background: #1e3a5f44; border: 1px solid #3b82f633; border-radius: 8px; padding: 1rem; font-size: .9rem; color: #cbd5e1; margin-top: 2rem; }
+    footer { margin-top: 3rem; color: var(--muted); font-size: .8rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badge">☀️ Solaris ERP</div>
+    <h1>Gestão financeira para integradores solares</h1>
+    <p class="lead">
+      ERP leve orientado a projetos/obras: orçamentos comerciais, fluxo de caixa,
+      contas a pagar/receber, folha gerencial e margem por instalação — adaptado ao Brasil.
+    </p>
+
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/Haraujo77/solaris-erp">Ver código no GitHub</a>
+      <a class="btn secondary" href="https://github.com/Haraujo77/solaris-erp#readme">Como rodar localmente</a>
+    </div>
+
+    <div class="grid">
+      <div class="card"><h3>Orçamentos</h3><p>Propostas técnicas/comerciais com itens solares e plano de recebimento.</p></div>
+      <div class="card"><h3>Projetos / Obras</h3><p>Margem prevista e real, custos, mão de obra e caixa por instalação.</p></div>
+      <div class="card"><h3>Financeiro</h3><p>Contas, folha, impostos, DRE gerencial e exportação CSV.</p></div>
+      <div class="card"><h3>Brasil</h3><p>CPF/CNPJ, PIX, boleto, centros de custo e regime tributário parametrizável.</p></div>
+    </div>
+
+    <h2 style="font-size:1.25rem;margin-bottom:.5rem;">Rodar a aplicação completa</h2>
+    <p style="color:var(--muted);font-size:.95rem;">O ERP usa banco SQLite e Server Actions — requer Node.js em execução local (ou deploy em Vercel/Railway).</p>
+    <pre>git clone https://github.com/Haraujo77/solaris-erp.git
+cd solaris-erp
+npm install
+npm run db:seed
+npm run dev</pre>
+    <p style="color:var(--muted);font-size:.9rem;margin-top:.5rem;">Acesse <strong>http://localhost:3000</strong></p>
+
+    <div class="note">
+      <strong>Esta página no GitHub Pages</strong> é a vitrine do projeto. A interface interativa completa
+      (cadastros, formulários, banco de dados) não pode rodar apenas como site estático —
+      use os comandos acima para a demo funcional.
+    </div>
+
+    <footer>© Solaris ERP — ERP financeiro para energia solar</footer>
+  </div>
+</body>
+</html>
