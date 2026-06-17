@@ -1,13 +1,17 @@
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
-import path from "node:path";
 
 const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
 
 function createPrismaClient() {
-  const dbPath = path.join(process.cwd(), "prisma", "dev.db");
-  const adapter = new PrismaBetterSqlite3({
-    url: process.env.DATABASE_URL ?? `file:${dbPath}`,
+  const connectionString =
+    process.env.DATABASE_URL ?? process.env.DATABASE_URL_DIRECT;
+  if (!connectionString) {
+    throw new Error("DATABASE_URL não configurada");
+  }
+  const adapter = new PrismaPg({
+    connectionString,
+    max: process.env.NODE_ENV === "production" ? 5 : 3,
   });
   return new PrismaClient({
     adapter,

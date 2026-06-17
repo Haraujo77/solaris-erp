@@ -3,10 +3,12 @@ import { DataTable } from "@/components/financial/data-table";
 import { MetricCard } from "@/components/financial/metric-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { getCompanySettings, getBankAccounts } from "@/lib/queries";
 import { formatBRL, formatCpfCnpj } from "@/lib/format";
 import { calcBankBalance } from "@/lib/calculations";
 import type { TaxRegime, BankAccountType } from "@/generated/prisma/client";
+import Link from "next/link";
 
 
 const taxRegimeLabels: Record<TaxRegime, string> = {
@@ -40,6 +42,18 @@ export default async function ConfiguracoesPage() {
       <PageHeader
         title="Configurações"
         description="Dados da empresa e contas bancárias cadastradas"
+        actions={
+          <div className="flex flex-wrap gap-2">
+            {settings && (
+              <Button variant="outline" asChild>
+                <Link href="/configuracoes/editar">Editar empresa</Link>
+              </Button>
+            )}
+            <Button asChild>
+              <Link href="/configuracoes/contas/novo">Nova conta</Link>
+            </Button>
+          </div>
+        }
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2">
@@ -98,6 +112,7 @@ export default async function ConfiguracoesPage() {
                 </Badge>,
               ];
             })}
+            rowLinks={bankAccounts.map((a) => `/configuracoes/contas/${a.id}/editar`)}
             emptyMessage="Nenhuma conta bancária cadastrada."
           />
         </CardContent>

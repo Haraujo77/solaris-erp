@@ -1,10 +1,12 @@
 import { PageHeader } from "@/components/layout/page-header";
 import { DataTable } from "@/components/financial/data-table";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { getEmployees } from "@/lib/queries";
 import { formatBRL } from "@/lib/format";
 import { employmentTypeLabels, employeeStatusLabels } from "@/lib/labels";
 import type { EmployeeStatus } from "@/generated/prisma/client";
+import Link from "next/link";
 
 
 function employeeStatusVariant(status: EmployeeStatus) {
@@ -21,6 +23,11 @@ export default async function FuncionariosPage() {
       <PageHeader
         title="Funcionários"
         description="Equipe interna com vínculo, remuneração e status"
+        actions={
+          <Button asChild>
+            <Link href="/funcionarios/novo">Novo funcionário</Link>
+          </Button>
+        }
       />
 
       <DataTable
@@ -34,6 +41,7 @@ export default async function FuncionariosPage() {
             {employeeStatusLabels[e.status]}
           </Badge>,
         ])}
+        rowLinks={employees.map((e) => `/funcionarios/${e.id}/editar`)}
       />
     </div>
   );

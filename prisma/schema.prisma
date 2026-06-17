@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 // ─── Enums ───────────────────────────────────────────────────────────────────
@@ -810,4 +810,18 @@ model FinancialMovement {
   observacoes     String?
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
+}
+
+// ─── Auditoria ───────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  entityType String
+  entityId   String
+  action     String
+  userEmail  String
+  userName   String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
 }

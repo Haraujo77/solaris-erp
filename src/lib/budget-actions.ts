@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { addDays } from "date-fns";
+import { assertAuthenticated } from "./auth";
+import { recordAudit } from "./audit";
 import { prisma } from "./prisma";
 import {
   calcBudgetSummary,
@@ -78,6 +80,7 @@ async function recalculateBudgetTotals(budgetId: string) {
 }
 
 export async function createBudget(formData: FormData) {
+  await assertAuthenticated();
   const clientId = String(formData.get("clientId"));
   const projectId = parseOptionalString(formData.get("projectId"));
   const codigo = String(formData.get("codigo")).trim();
@@ -105,11 +108,13 @@ export async function createBudget(formData: FormData) {
     },
   });
 
+  await recordAudit("Budget", budget.id, "CREATE");
   revalidatePath("/orcamentos");
   redirect(`/orcamentos/${budget.id}/editar`);
 }
 
 export async function updateBudget(formData: FormData) {
+  await assertAuthenticated();
   const id = String(formData.get("id"));
   const validade = formData.get("validade");
   const status = String(formData.get("status") || "RASCUNHO") as BudgetStatus;
@@ -136,12 +141,14 @@ export async function updateBudget(formData: FormData) {
   });
 
   await recalculateBudgetTotals(id);
+  await recordAudit("Budget", id, "UPDATE");
   revalidatePath("/orcamentos");
   revalidatePath(`/orcamentos/${id}`);
   redirect(`/orcamentos/${id}`);
 }
 
 export async function saveBudgetLineItem(formData: FormData) {
+  await assertAuthenticated();
   const budgetId = String(formData.get("budgetId"));
   const id = parseOptionalString(formData.get("id"));
   const quantidade = parseFloatOr(String(formData.get("quantidade")), 1);
@@ -181,6 +188,7 @@ export async function saveBudgetLineItem(formData: FormData) {
 }
 
 export async function deleteBudgetLineItem(formData: FormData) {
+  await assertAuthenticated();
   const id = String(formData.get("id"));
   const budgetId = String(formData.get("budgetId"));
   await prisma.budgetLineItem.delete({ where: { id } });
@@ -191,6 +199,7 @@ export async function deleteBudgetLineItem(formData: FormData) {
 }
 
 export async function saveBudgetPaymentSchedule(formData: FormData) {
+  await assertAuthenticated();
   const budgetId = String(formData.get("budgetId"));
   const id = parseOptionalString(formData.get("id"));
   const parcelas = Math.max(1, parseInt(String(formData.get("parcelas") || "1"), 10) || 1);
@@ -225,6 +234,7 @@ export async function saveBudgetPaymentSchedule(formData: FormData) {
 }
 
 export async function deleteBudgetPaymentSchedule(formData: FormData) {
+  await assertAuthenticated();
   const id = String(formData.get("id"));
   const budgetId = String(formData.get("budgetId"));
   await prisma.budgetPaymentSchedule.delete({ where: { id } });
@@ -234,6 +244,7 @@ export async function deleteBudgetPaymentSchedule(formData: FormData) {
 }
 
 export async function updateBudgetStatus(formData: FormData) {
+  await assertAuthenticated();
   const id = String(formData.get("id"));
   const status = String(formData.get("status")) as BudgetStatus;
   await prisma.budget.update({ where: { id }, data: { status } });
@@ -243,6 +254,7 @@ export async function updateBudgetStatus(formData: FormData) {
 }
 
 export async function approveBudget(formData: FormData) {
+  await assertAuthenticated();
   const id = String(formData.get("id"));
   const createReceivables = formData.get("createReceivables") !== "false";
 
@@ -382,11 +394,9 @@ export async function approveBudget(formData: FormData) {
     },
   });
 
+  await recordAudit("Budget", id, "UPDATE");
   revalidatePath("/orcamentos");
   revalidatePath(`/orcamentos/${id}`);
-  revalidatePath("/projetos");
-  revalidatePath(`/projetos/${projectId}`);
-  revalidatePath(`/projetos/${projectId}/financeiro`);
   revalidatePath("/contas-receber");
   redirect(`/orcamentos/${id}?aprovado=1`);
 }

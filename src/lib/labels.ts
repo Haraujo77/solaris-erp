@@ -15,6 +15,7 @@ import type {
   CommissionStatus,
   PayrollStatus,
   ProLaboreStatus,
+  ExpenseStatus,
 } from "@/generated/prisma/client";
 
 export const projectStatusLabels: Record<ProjectStatus, string> = {
@@ -164,6 +165,13 @@ export const payrollStatusLabels: Record<PayrollStatus, string> = {
 };
 
 export const proLaboreStatusLabels: Record<ProLaboreStatus, string> = {
+  ABERTA: "Aberta",
+  PAGA: "Paga",
+  ATRASADA: "Atrasada",
+  CANCELADA: "Cancelada",
+};
+
+export const expenseStatusLabels: Record<ExpenseStatus, string> = {
   ABERTA: "Aberta",
   PAGA: "Paga",
   ATRASADA: "Atrasada",

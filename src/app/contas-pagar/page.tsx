@@ -5,6 +5,7 @@ import { DataTable } from "@/components/financial/data-table";
 import { MetricCard } from "@/components/financial/metric-card";
 import { ListFilters } from "@/components/financial/list-filters";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { getPayables, getProjectsForFilter } from "@/lib/queries";
 import { formatBRL, formatDate } from "@/lib/format";
 import { payableStatusLabels } from "@/lib/labels";
@@ -47,6 +48,11 @@ export default async function ContasPagarPage({
       <PageHeader
         title="Contas a Pagar"
         description="Pagamentos a fornecedores, folha e despesas de obra"
+        actions={
+          <Button asChild>
+            <Link href="/contas-pagar/novo">Novo lançamento</Link>
+          </Button>
+        }
       />
 
       <Suspense fallback={null}>
@@ -84,6 +90,7 @@ export default async function ContasPagarPage({
             {payableStatusLabels[p.status]}
           </Badge>,
         ])}
+        rowLinks={payables.map((p) => `/contas-pagar/${p.id}/editar`)}
         emptyMessage={
           filters.status || filters.projectId
             ? "Nenhum lançamento encontrado com esses filtros."

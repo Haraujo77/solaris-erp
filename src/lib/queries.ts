@@ -373,3 +373,70 @@ export async function getNextBudgetCode() {
   const count = await prisma.budget.count();
   return `ORC-${year}-${String(count + 1).padStart(3, "0")}`;
 }
+
+export async function getClientById(id: string) {
+  return prisma.client.findUniqueOrThrow({ where: { id } });
+}
+
+export async function getSupplierById(id: string) {
+  return prisma.supplier.findUniqueOrThrow({ where: { id } });
+}
+
+export async function getEmployeeById(id: string) {
+  return prisma.employee.findUniqueOrThrow({ where: { id }, include: { costCenter: true } });
+}
+
+export async function getProviderById(id: string) {
+  return prisma.serviceProvider.findUniqueOrThrow({ where: { id } });
+}
+
+export async function getCostCenterById(id: string) {
+  return prisma.costCenter.findUniqueOrThrow({ where: { id }, include: { project: true } });
+}
+
+export async function getBankAccountById(id: string) {
+  return prisma.bankAccount.findUniqueOrThrow({ where: { id } });
+}
+
+export async function getPayableById(id: string) {
+  return prisma.accountsPayable.findUniqueOrThrow({
+    where: { id },
+    include: { project: true, fornecedor: true, funcionario: true, prestador: true },
+  });
+}
+
+export async function getReceivableById(id: string) {
+  return prisma.accountsReceivable.findUniqueOrThrow({
+    where: { id },
+    include: { project: true, client: true },
+  });
+}
+
+export async function getPayrollById(id: string) {
+  return prisma.payrollEntry.findUniqueOrThrow({ where: { id }, include: { funcionario: true } });
+}
+
+export async function getProLaboreById(id: string) {
+  return prisma.proLabore.findUniqueOrThrow({ where: { id }, include: { socio: true } });
+}
+
+export async function getCommissionById(id: string) {
+  return prisma.commission.findUniqueOrThrow({
+    where: { id },
+    include: { project: true, funcionario: true, prestador: true },
+  });
+}
+
+export async function getAdminExpenseById(id: string) {
+  return prisma.adminExpense.findUniqueOrThrow({
+    where: { id },
+    include: { fornecedor: true, costCenter: true },
+  });
+}
+
+export async function getTaxById(id: string) {
+  return prisma.taxObligation.findUniqueOrThrow({
+    where: { id },
+    include: { project: true, costCenter: true },
+  });
+}

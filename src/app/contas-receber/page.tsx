@@ -5,6 +5,7 @@ import { DataTable } from "@/components/financial/data-table";
 import { MetricCard } from "@/components/financial/metric-card";
 import { ListFilters } from "@/components/financial/list-filters";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { getReceivables, getProjectsForFilter } from "@/lib/queries";
 import { formatBRL, formatDate } from "@/lib/format";
 import { receivableStatusLabels } from "@/lib/labels";
@@ -47,6 +48,11 @@ export default async function ContasReceberPage({
       <PageHeader
         title="Contas a Receber"
         description="Recebimentos de clientes por projeto"
+        actions={
+          <Button asChild>
+            <Link href="/contas-receber/novo">Novo lançamento</Link>
+          </Button>
+        }
       />
 
       <Suspense fallback={null}>
@@ -84,6 +90,7 @@ export default async function ContasReceberPage({
             {receivableStatusLabels[r.status]}
           </Badge>,
         ])}
+        rowLinks={receivables.map((r) => `/contas-receber/${r.id}/editar`)}
         emptyMessage={
           filters.status || filters.projectId
             ? "Nenhum lançamento encontrado com esses filtros."

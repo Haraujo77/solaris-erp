@@ -1,13 +1,16 @@
 import "dotenv/config";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
-import path from "node:path";
+import { createClient } from "@supabase/supabase-js";
 import { addDays, subDays, startOfMonth, endOfMonth } from "date-fns";
 
-const dbPath = path.join(process.cwd(), "prisma", "dev.db");
-const adapter = new PrismaBetterSqlite3({
-  url: process.env.DATABASE_URL ?? `file:${dbPath}`,
-});
+const connectionString =
+  process.env.DIRECT_URL ?? process.env.DATABASE_URL ?? process.env.DATABASE_URL_DIRECT;
+if (!connectionString) {
+  throw new Error("DATABASE_URL/DIRECT_URL não configurada para o seed");
+}
+
+const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
@@ -411,6 +414,36 @@ async function main() {
   });
 
   console.log("Seed concluído com sucesso!");
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const adminEmail = process.env.INITIAL_ADMIN_EMAIL ?? "admin@solartech.com.br";
+  const adminPassword = process.env.INITIAL_ADMIN_PASSWORD ?? "Solaris@2026";
+  const adminName = process.env.INITIAL_ADMIN_NAME ?? "Administrador";
+
+  if (supabaseUrl && serviceKey) {
+    const supabase = createClient(supabaseUrl, serviceKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const { data: existing } = await supabase.auth.admin.listUsers({ perPage: 200 });
+    const hasAdmin = existing.users?.some((u) => u.email === adminEmail);
+    if (!hasAdmin) {
+      const { error } = await supabase.auth.admin.createUser({
+        email: adminEmail,
+        password: adminPassword,
+        email_confirm: true,
+        user_metadata: { name: adminName },
+        app_metadata: { role: "admin" },
+      });
+      if (error) {
+        console.warn("Não foi possível criar admin:", error.message);
+      } else {
+        console.log(`Admin criado: ${adminEmail}`);
+      }
+    } else {
+      console.log(`Admin já existe: ${adminEmail}`);
+    }
+  }
 }
 
 main()

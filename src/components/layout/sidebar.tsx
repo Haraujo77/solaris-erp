@@ -22,8 +22,13 @@ import {
   ClipboardList,
   PiggyBank,
   FileText,
+  Shield,
+  LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { SessionUser } from "@/lib/auth-types";
+import { ROLE_LABELS } from "@/lib/auth-types";
+import { logout } from "@/lib/auth-actions";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -47,8 +52,9 @@ const navItems = [
   { href: "/configuracoes", label: "Configurações", icon: Settings },
 ];
 
-export function Sidebar() {
+export function Sidebar({ user }: { user: SessionUser | null }) {
   const pathname = usePathname();
+  const isAdmin = user?.role === "admin";
 
   return (
     <aside className="flex h-full w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-950">
@@ -88,8 +94,39 @@ export function Sidebar() {
               </li>
             );
           })}
+          {isAdmin && (
+            <li>
+              <Link
+                href="/usuarios"
+                className={cn(
+                  "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
+                  pathname.startsWith("/usuarios")
+                    ? "bg-amber-500/15 font-medium text-amber-400"
+                    : "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                )}
+              >
+                <Shield className="h-4 w-4 shrink-0" />
+                <span className="truncate">Usuários</span>
+              </Link>
+            </li>
+          )}
         </ul>
       </nav>
+      {user && (
+        <div className="border-t border-slate-800 p-4">
+          <p className="truncate text-sm font-medium text-slate-200">{user.name}</p>
+          <p className="truncate text-xs text-slate-500">{ROLE_LABELS[user.role]}</p>
+          <form action={logout} className="mt-3">
+            <button
+              type="submit"
+              className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-200"
+            >
+              <LogOut className="h-4 w-4" />
+              Sair
+            </button>
+          </form>
+        </div>
+      )}
     </aside>
   );
 }

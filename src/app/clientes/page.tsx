@@ -32,6 +32,7 @@ export default async function ClientesPage() {
           c.cidade ?? "—",
           String(c._count.projects),
         ])}
+        rowLinks={clients.map((c) => `/clientes/${c.id}/editar`)}
       />
     </div>
   );

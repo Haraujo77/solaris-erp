@@ -2,10 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { assertAuthenticated } from "./auth";
+import { recordAudit } from "./audit";
 import { prisma } from "./prisma";
 import { registerPayablePayment, registerReceivablePayment } from "./financial-service";
 
 export async function createClient(formData: FormData) {
+  await assertAuthenticated();
   const tipo = formData.get("tipo") as "PF" | "PJ";
   const client = await prisma.client.create({
     data: {
@@ -24,11 +27,13 @@ export async function createClient(formData: FormData) {
       observacoes: String(formData.get("observacoes") || "") || null,
     },
   });
+  await recordAudit("Client", client.id, "CREATE");
   revalidatePath("/clientes");
-  redirect(`/clientes?created=${client.id}`);
+  redirect(`/clientes/${client.id}/editar`);
 }
 
 export async function createProject(formData: FormData) {
+  await assertAuthenticated();
   const clientId = String(formData.get("clientId"));
   const codigo = String(formData.get("codigo"));
   const valorContratado = parseFloat(String(formData.get("valorContratado")));
@@ -54,11 +59,13 @@ export async function createProject(formData: FormData) {
     data: { codigo: `PRJ-${codigo}`, nome: project.nome, projectId: project.id },
   });
 
+  await recordAudit("Project", project.id, "CREATE");
   revalidatePath("/projetos");
   redirect(`/projetos/${project.id}`);
 }
 
 export async function updateProject(formData: FormData) {
+  await assertAuthenticated();
   const id = String(formData.get("id"));
   const nome = String(formData.get("nome"));
   const valorContratado = parseFloat(String(formData.get("valorContratado")));
@@ -91,17 +98,19 @@ export async function updateProject(formData: FormData) {
     data: { nome },
   });
 
+  await recordAudit("Project", id, "UPDATE");
   revalidatePath("/projetos");
   revalidatePath(`/projetos/${id}`);
   redirect(`/projetos/${id}`);
 }
 
 export async function createReceivable(formData: FormData) {
+  await assertAuthenticated();
   const valorBruto = parseFloat(String(formData.get("valorBruto")));
   const descontos = parseFloat(String(formData.get("descontos") || "0"));
   const valorLiquido = valorBruto - descontos;
 
-  await prisma.accountsReceivable.create({
+  const receivable = await prisma.accountsReceivable.create({
     data: {
       projectId: String(formData.get("projectId") || "") || null,
       clientId: String(formData.get("clientId") || "") || null,
@@ -115,16 +124,18 @@ export async function createReceivable(formData: FormData) {
       metodoRecebimento: (String(formData.get("metodo") || "PIX")) as never,
     },
   });
+  await recordAudit("AccountsReceivable", receivable.id, "CREATE");
   revalidatePath("/contas-receber");
-  redirect("/contas-receber");
+  redirect(`/contas-receber/${receivable.id}/editar`);
 }
 
 export async function createPayable(formData: FormData) {
+  await assertAuthenticated();
   const valorBruto = parseFloat(String(formData.get("valorBruto")));
   const descontos = parseFloat(String(formData.get("descontos") || "0"));
   const valorLiquido = valorBruto - descontos;
 
-  await prisma.accountsPayable.create({
+  const payable = await prisma.accountsPayable.create({
     data: {
       origem: "MANUAL",
       projectId: String(formData.get("projectId") || "") || null,
@@ -139,11 +150,13 @@ export async function createPayable(formData: FormData) {
       metodoPagamento: (String(formData.get("metodo") || "PIX")) as never,
     },
   });
+  await recordAudit("AccountsPayable", payable.id, "CREATE");
   revalidatePath("/contas-pagar");
-  redirect("/contas-pagar");
+  redirect(`/contas-pagar/${payable.id}/editar`);
 }
 
 export async function payReceivable(formData: FormData) {
+  await assertAuthenticated();
   const id = String(formData.get("id"));
   const amount = parseFloat(String(formData.get("amount")));
   const bankAccountId = String(formData.get("bankAccountId"));
@@ -153,6 +166,7 @@ export async function payReceivable(formData: FormData) {
 }
 
 export async function payPayable(formData: FormData) {
+  await assertAuthenticated();
   const id = String(formData.get("id"));
   const amount = parseFloat(String(formData.get("amount")));
   const bankAccountId = String(formData.get("bankAccountId"));

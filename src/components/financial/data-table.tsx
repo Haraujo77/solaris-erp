@@ -1,14 +1,21 @@
+import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { EditLink } from "@/components/ui/edit-link";
 
 export function DataTable({
   headers,
   rows,
+  rowLinks,
   emptyMessage = "Nenhum registro encontrado.",
 }: {
   headers: string[];
   rows: (string | React.ReactNode)[][];
+  rowLinks?: string[];
   emptyMessage?: string;
 }) {
+  const showActions = rowLinks && rowLinks.length === rows.length;
+  const tableHeaders = showActions ? [...headers, "Ações"] : headers;
+
   if (rows.length === 0) {
     return (
       <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-8 text-center text-sm text-slate-400">
@@ -22,7 +29,7 @@ export function DataTable({
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-slate-800 bg-slate-900/80">
-            {headers.map((h) => (
+            {tableHeaders.map((h) => (
               <th
                 key={h}
                 className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-400"
@@ -33,7 +40,11 @@ export function DataTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map((row, i) => (
+          {rows.map((row, i) => {
+            const cells = showActions
+              ? [...row, <EditLink key={`edit-${i}`} href={rowLinks![i]} />]
+              : row;
+            return (
             <tr
               key={i}
               className={cn(
@@ -41,13 +52,14 @@ export function DataTable({
                 i % 2 === 0 ? "bg-transparent" : "bg-slate-900/20"
               )}
             >
-              {row.map((cell, j) => (
+              {cells.map((cell, j) => (
                 <td key={j} className="px-4 py-3 text-slate-200">
                   {cell}
                 </td>
               ))}
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>

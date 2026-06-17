@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import { AuditInfo } from "@/components/audit/audit-info";
 import { updateProject } from "@/lib/actions";
 import { getClients, getProjectDetail } from "@/lib/queries";
 import { projectStatusLabels, projectTypeLabels } from "@/lib/labels";
@@ -45,6 +46,7 @@ export default async function EditarProjetoPage({
           </Button>
         }
       />
+      <AuditInfo entityType="Project" entityId={id} />
       <Card className="max-w-2xl">
         <CardContent className="pt-6">
           <form action={updateProject} className="space-y-4">

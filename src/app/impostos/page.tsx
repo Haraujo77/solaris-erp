@@ -2,10 +2,12 @@ import { PageHeader } from "@/components/layout/page-header";
 import { DataTable } from "@/components/financial/data-table";
 import { MetricCard } from "@/components/financial/metric-card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { getTaxes } from "@/lib/queries";
 import { formatBRL, formatDate } from "@/lib/format";
 import { taxTypeLabels, taxStatusLabels } from "@/lib/labels";
 import type { TaxStatus } from "@/generated/prisma/client";
+import Link from "next/link";
 
 
 function taxStatusVariant(status: TaxStatus) {
@@ -26,6 +28,11 @@ export default async function ImpostosPage() {
       <PageHeader
         title="Impostos e Obrigações"
         description="Tributos e encargos com vencimentos e status de pagamento"
+        actions={
+          <Button asChild>
+            <Link href="/impostos/novo">Nova obrigação</Link>
+          </Button>
+        }
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2">
@@ -45,6 +52,7 @@ export default async function ImpostosPage() {
             {taxStatusLabels[t.status]}
           </Badge>,
         ])}
+        rowLinks={taxes.map((t) => `/impostos/${t.id}/editar`)}
       />
     </div>
   );

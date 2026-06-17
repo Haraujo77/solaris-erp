@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
 import { DataTable } from "@/components/financial/data-table";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { getCommissions } from "@/lib/queries";
 import { formatBRL } from "@/lib/format";
 import { commissionStatusLabels } from "@/lib/labels";
@@ -23,6 +24,11 @@ export default async function ComissoesPage() {
       <PageHeader
         title="Comissões"
         description="Comissões vinculadas a projetos e profissionais"
+        actions={
+          <Button asChild>
+            <Link href="/comissoes/novo">Nova comissão</Link>
+          </Button>
+        }
       />
 
       <DataTable
@@ -40,6 +46,7 @@ export default async function ComissoesPage() {
             {commissionStatusLabels[c.status]}
           </Badge>,
         ])}
+        rowLinks={commissions.map((c) => `/comissoes/${c.id}/editar`)}
       />
     </div>
   );

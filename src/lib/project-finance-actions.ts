@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { assertAuthenticated } from "./auth";
+import { recordAudit } from "./audit";
 import { prisma } from "./prisma";
 
 function revalidateProject(projectId: string) {
@@ -16,6 +18,7 @@ function revalidateProject(projectId: string) {
 // ─── Orçamento previsto ───────────────────────────────────────────────────────
 
 export async function saveBudgetItem(formData: FormData) {
+  await assertAuthenticated();
   const projectId = String(formData.get("projectId"));
   const id = String(formData.get("id") || "");
   const data = {
@@ -29,8 +32,10 @@ export async function saveBudgetItem(formData: FormData) {
 
   if (id) {
     await prisma.projectBudgetItem.update({ where: { id }, data });
+    await recordAudit("ProjectBudgetItem", id, "UPDATE");
   } else {
-    await prisma.projectBudgetItem.create({ data });
+    const item = await prisma.projectBudgetItem.create({ data });
+    await recordAudit("ProjectBudgetItem", item.id, "CREATE");
   }
 
   revalidateProject(projectId);
@@ -38,9 +43,11 @@ export async function saveBudgetItem(formData: FormData) {
 }
 
 export async function deleteBudgetItem(formData: FormData) {
+  await assertAuthenticated();
   const id = String(formData.get("id"));
   const projectId = String(formData.get("projectId"));
   await prisma.projectBudgetItem.delete({ where: { id } });
+  await recordAudit("ProjectBudgetItem", id, "DELETE");
   revalidateProject(projectId);
   redirect(`/projetos/${projectId}/financeiro#orcamento`);
 }
@@ -48,6 +55,7 @@ export async function deleteBudgetItem(formData: FormData) {
 // ─── Mão de obra ─────────────────────────────────────────────────────────────
 
 export async function saveLaborAllocation(formData: FormData) {
+  await assertAuthenticated();
   const projectId = String(formData.get("projectId"));
   const id = String(formData.get("id") || "");
   const employeeId = String(formData.get("employeeId") || "") || null;
@@ -67,8 +75,10 @@ export async function saveLaborAllocation(formData: FormData) {
 
   if (id) {
     await prisma.projectLaborAllocation.update({ where: { id }, data });
+    await recordAudit("ProjectLaborAllocation", id, "UPDATE");
   } else {
-    await prisma.projectLaborAllocation.create({ data });
+    const item = await prisma.projectLaborAllocation.create({ data });
+    await recordAudit("ProjectLaborAllocation", item.id, "CREATE");
   }
 
   revalidateProject(projectId);
@@ -76,9 +86,11 @@ export async function saveLaborAllocation(formData: FormData) {
 }
 
 export async function deleteLaborAllocation(formData: FormData) {
+  await assertAuthenticated();
   const id = String(formData.get("id"));
   const projectId = String(formData.get("projectId"));
   await prisma.projectLaborAllocation.delete({ where: { id } });
+  await recordAudit("ProjectLaborAllocation", id, "DELETE");
   revalidateProject(projectId);
   redirect(`/projetos/${projectId}/financeiro#mao-de-obra`);
 }
@@ -86,6 +98,7 @@ export async function deleteLaborAllocation(formData: FormData) {
 // ─── Contas a receber do projeto ─────────────────────────────────────────────
 
 export async function saveProjectReceivable(formData: FormData) {
+  await assertAuthenticated();
   const projectId = String(formData.get("projectId"));
   const id = String(formData.get("id") || "");
   const valorBruto = parseFloat(String(formData.get("valorBruto")));
@@ -120,10 +133,12 @@ export async function saveProjectReceivable(formData: FormData) {
         status: existing.status,
       },
     });
+    await recordAudit("AccountsReceivable", id, "UPDATE");
   } else {
-    await prisma.accountsReceivable.create({
+    const item = await prisma.accountsReceivable.create({
       data: { ...data, status: "ABERTA", valorRecebido: 0 },
     });
+    await recordAudit("AccountsReceivable", item.id, "CREATE");
   }
 
   revalidateProject(projectId);
@@ -131,9 +146,11 @@ export async function saveProjectReceivable(formData: FormData) {
 }
 
 export async function deleteProjectReceivable(formData: FormData) {
+  await assertAuthenticated();
   const id = String(formData.get("id"));
   const projectId = String(formData.get("projectId"));
   await prisma.accountsReceivable.delete({ where: { id } });
+  await recordAudit("AccountsReceivable", id, "DELETE");
   revalidateProject(projectId);
   redirect(`/projetos/${projectId}/financeiro#receber`);
 }
@@ -141,6 +158,7 @@ export async function deleteProjectReceivable(formData: FormData) {
 // ─── Contas a pagar do projeto ───────────────────────────────────────────────
 
 export async function saveProjectPayable(formData: FormData) {
+  await assertAuthenticated();
   const projectId = String(formData.get("projectId"));
   const id = String(formData.get("id") || "");
   const valorBruto = parseFloat(String(formData.get("valorBruto")));
@@ -174,10 +192,12 @@ export async function saveProjectPayable(formData: FormData) {
         status: existing.status,
       },
     });
+    await recordAudit("AccountsPayable", id, "UPDATE");
   } else {
-    await prisma.accountsPayable.create({
+    const item = await prisma.accountsPayable.create({
       data: { ...data, status: "ABERTA", valorPago: 0 },
     });
+    await recordAudit("AccountsPayable", item.id, "CREATE");
   }
 
   revalidateProject(projectId);
@@ -185,9 +205,11 @@ export async function saveProjectPayable(formData: FormData) {
 }
 
 export async function deleteProjectPayable(formData: FormData) {
+  await assertAuthenticated();
   const id = String(formData.get("id"));
   const projectId = String(formData.get("projectId"));
   await prisma.accountsPayable.delete({ where: { id } });
+  await recordAudit("AccountsPayable", id, "DELETE");
   revalidateProject(projectId);
   redirect(`/projetos/${projectId}/financeiro#pagar`);
 }

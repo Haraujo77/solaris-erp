@@ -1,10 +1,16 @@
 import { NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { toCsv } from "@/lib/format";
 import { formatDate } from "@/lib/format";
 import { calcProjectMetrics } from "@/lib/calculations";
 
 export async function GET(request: Request) {
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+  }
+
   const { searchParams } = new URL(request.url);
   const type = searchParams.get("type") ?? "payables";
 

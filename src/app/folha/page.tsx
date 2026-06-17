@@ -2,10 +2,12 @@ import { PageHeader } from "@/components/layout/page-header";
 import { DataTable } from "@/components/financial/data-table";
 import { MetricCard } from "@/components/financial/metric-card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { getPayroll } from "@/lib/queries";
 import { formatBRL, formatDate } from "@/lib/format";
 import { payrollStatusLabels } from "@/lib/labels";
 import type { PayrollStatus } from "@/generated/prisma/client";
+import Link from "next/link";
 
 
 function payrollStatusVariant(status: PayrollStatus) {
@@ -24,6 +26,11 @@ export default async function FolhaPage() {
       <PageHeader
         title="Folha de Pagamento"
         description="Lançamentos da folha do mês corrente"
+        actions={
+          <Button asChild>
+            <Link href="/folha/novo">Novo lançamento</Link>
+          </Button>
+        }
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -47,6 +54,7 @@ export default async function FolhaPage() {
             {payrollStatusLabels[p.status]}
           </Badge>,
         ])}
+        rowLinks={payroll.map((p) => `/folha/${p.id}/editar`)}
       />
     </div>
   );
